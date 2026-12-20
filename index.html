@@ -668,6 +668,121 @@
         gap: 1rem;
         flex-wrap: wrap;
       }
+
+/* 1. Small golden light behind the headline. It moves slowly, over and over. */
+      .hero {
+        position: relative;
+        isolation: isolate;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+        width: min(580px, 85vw);
+        aspect-ratio: 1;
+        left: -10%;
+        top: -22%;
+       
+        animation: glowDrift 20s ease-in-out infinite alternate;
+      }
+      @keyframes glowDrift {
+        from {
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+        to {
+          transform: translate3d(9%, 7%, 0) scale(1.12);
+        }
+      }
+
+      /* 2. Fade-up as each block comes into view. */
+      .reveal {
+        opacity: 0;
+        transform: translateY(22px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .reveal.in {
+        opacity: 1;
+        transform: none;
+      }
+
+      /* 3. Cards rise and get a soft shadow on point. */
+      .card {
+        transition:
+          transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+          box-shadow 0.35s ease,
+          border-color 0.35s ease;
+      }
+      .card:hover {
+        transform: translateY(-6px);
+        border-color: rgba(141, 86, 38, 0.35);
+        box-shadow: 0 26px 44px -30px rgba(60, 40, 20, 0.55);
+      }
+
+      /* 4. Photos zoom slowly on point. */
+      .hero-photo img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        transition: transform 1s ease;
+      }
+      .hero-photo:hover img {
+        transform: scale(1.05);
+      }
+      .craft-photos img {
+        width: 100%;
+        display: block;
+        object-fit: cover;
+        border-radius: 14px;
+        transition:
+          transform 1.2s ease,
+          box-shadow 0.35s ease;
+      }
+      .craft-photos img:hover {
+        transform: scale(1.03);
+        box-shadow: 0 22px 40px -28px rgba(60, 40, 20, 0.6);
+      }
+
+      /* 5. Small line under a menu link on point. */
+      .nav-links a {
+        position: relative;
+        transition: color 0.2s ease;
+      }
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -4px;
+        height: 2px;
+        width: 0;
+        background: #8d5626;
+        border-radius: 2px;
+        transition: width 0.3s ease;
+      }
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      /* 6. Calm page for people who ask their device to reduce motion. */
+      @media (prefers-reduced-motion: reduce) {
+        .hero::before {
+          animation: none !important;
+        }
+        .reveal {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
+        .hero-photo:hover img,
+        .craft-photos img:hover,
+        .card:hover {
+          transform: none;
+        }
+      }
+      
     </style>
   </head>
   <body>
@@ -1382,5 +1497,38 @@
         });
       })();
     </script>
+
+<script>
+      /* Fade-up: each block comes into view as the visitor scrolls.
+   If the browser cannot do it, all blocks show at once. */
+      (function () {
+        if (!("IntersectionObserver" in window)) return;
+
+        var targets = document.querySelectorAll(
+          ".section-head, .card, .hero-grid > div, .hero-photo, " +
+            ".craft-photos img, .ticks li, .info-block, .map-card",
+        );
+
+        var watch = new IntersectionObserver(
+          function (entries) {
+            for (var e = 0; e < entries.length; e++) {
+              if (entries[e].isIntersecting) {
+                entries[e].target.classList.add("in");
+                watch.unobserve(entries[e].target);
+              }
+            }
+          },
+          { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
+        );
+
+        for (var g = 0; g < targets.length; g++) {
+          var el = targets[g];
+          el.classList.add("reveal");
+          el.style.transitionDelay = (g % 4) * 70 + "ms";
+          watch.observe(el);
+        }
+      })();
+    </script>
+    
   </body>
 </html>
